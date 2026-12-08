@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -5,7 +6,7 @@ using PortfolioApi.Models;
 
 namespace PortfolioApi.Data;
 
-public class PortfolioDbContext : IdentityDbContext
+public class PortfolioDbContext : IdentityDbContext, IDataProtectionKeyContext
 {
     public PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : base(options)
     {
@@ -13,6 +14,9 @@ public class PortfolioDbContext : IdentityDbContext
 
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<Blogpost> Blogposts => Set<Blogpost>();
+
+    // Hier bewaart Data Protection de sleutels waarmee de cookies versleuteld worden.
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using PortfolioApi.Data;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace PortfolioApi.Tests;
 
@@ -48,7 +49,9 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
     public async Task<HttpClient> MaakClientAsync(string? rol = null, bool magVerwijderen = false)
     {
-        var client = CreateClient();
+        // HTTPS, omdat de cookies buiten Development alleen over HTTPS verstuurd worden.
+        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+        await ZetCsrfTokenAsync(client);
         if (rol is null)
             return client;
 
@@ -70,6 +73,17 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
         }
 
         await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+
+        // Het CSRF-token hoort bij de ingelogde gebruiker, dus na het inloggen is een nieuw token nodig.
+        await ZetCsrfTokenAsync(client);
         return client;
+    }
+
+    // Haal een CSRF-token op en stuur het voortaan mee in de header X-CSRF-TOKEN, net als React.
+    private static async Task ZetCsrfTokenAsync(HttpClient client)
+    {
+        var csrf = await client.GetFromJsonAsync<JsonElement>("/api/security/csrf");
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
     }
 }

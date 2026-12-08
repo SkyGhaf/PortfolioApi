@@ -1,3 +1,5 @@
+import { getCsrfToken } from "./security.js";
+
 // Foutteksten per HTTP-status, zodat de pagina een leesbare melding kan tonen.
 const messages = {
   400: "Controleer de invoer.",
@@ -28,12 +30,12 @@ export async function getProject(id, signal) {
   return response.json();
 }
 
-// POST /api/projects: stuur een nieuw project. De API geeft het aangemaakte project terug.
+// POST /api/projects: stuur een nieuw project mee, met het CSRF-token in de header.
 export async function createProject(project) {
   const response = await fetch("/api/projects", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(project)
   });
   if (!response.ok) {
@@ -44,12 +46,12 @@ export async function createProject(project) {
   return response.json();
 }
 
-// PUT /api/projects/:id: stuur de nieuwe waarden. De API geeft 204 zonder body terug.
+// PUT /api/projects/:id: stuur de nieuwe waarden mee. De API geeft 204 zonder body terug.
 export async function updateProject(id, project) {
   const response = await fetch(`/api/projects/${id}`, {
     method: "PUT",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(project)
   });
   if (!response.ok) {
@@ -63,7 +65,8 @@ export async function updateProject(id, project) {
 export async function deleteProject(id) {
   const response = await fetch(`/api/projects/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
+    headers: { "X-CSRF-TOKEN": await getCsrfToken() }
   });
   if (!response.ok) {
     const error = new Error(messages[response.status] ?? `HTTP ${response.status}`);

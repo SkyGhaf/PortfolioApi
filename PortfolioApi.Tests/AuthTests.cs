@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using PortfolioApi.Models;
 
@@ -13,7 +14,7 @@ public class AuthTests(PortfolioApiFactory factory)
     public async Task Register_NieuweGebruiker_KrijgtRolGast()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = await factory.MaakClientAsync();
         var email = $"{Guid.NewGuid()}@test.nl";
 
         // Act
@@ -32,7 +33,7 @@ public class AuthTests(PortfolioApiFactory factory)
     public async Task Register_ZwakWachtwoord_Geeft400()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = await factory.MaakClientAsync();
 
         // Act
         var response = await client.PostAsJsonAsync("/api/auth/register", new { email = $"{Guid.NewGuid()}@test.nl", password = "123" });
@@ -45,7 +46,7 @@ public class AuthTests(PortfolioApiFactory factory)
     public async Task Login_JuistWachtwoord_GeeftCookie()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = await factory.MaakClientAsync();
         var email = $"{Guid.NewGuid()}@test.nl";
         await client.PostAsJsonAsync("/api/auth/register", new { email, password = "Test123!" });
 
@@ -61,7 +62,7 @@ public class AuthTests(PortfolioApiFactory factory)
     public async Task Login_FoutWachtwoord_Geeft401()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = await factory.MaakClientAsync();
         var email = $"{Guid.NewGuid()}@test.nl";
         await client.PostAsJsonAsync("/api/auth/register", new { email, password = "Test123!" });
 
@@ -113,5 +114,18 @@ public class AuthTests(PortfolioApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var me = await client.GetAsync("/api/auth/me");
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_ZonderCsrfToken_Geeft400()
+    {
+        // Arrange
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+
+        // Act
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email = "niemand@test.nl", password = "Test123!" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

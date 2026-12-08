@@ -1,3 +1,5 @@
+import { getCsrfToken } from "./security.js";
+
 // Foutteksten per HTTP-status, zodat de pagina een leesbare melding kan tonen.
 const messages = {
   400: "Controleer de invoer.",
@@ -28,12 +30,12 @@ export async function getBlogpost(id, signal) {
   return response.json();
 }
 
-// POST /api/blogposts: stuur een nieuwe blogpost. De API geeft de aangemaakte blogpost terug.
+// POST /api/blogposts: stuur een nieuwe blogpost mee, met het CSRF-token in de header.
 export async function createBlogpost(blogpost) {
   const response = await fetch("/api/blogposts", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(blogpost)
   });
   if (!response.ok) {
@@ -44,12 +46,12 @@ export async function createBlogpost(blogpost) {
   return response.json();
 }
 
-// PUT /api/blogposts/:id: stuur de nieuwe waarden. De API geeft 204 zonder body terug.
+// PUT /api/blogposts/:id: stuur de nieuwe waarden mee. De API geeft 204 zonder body terug.
 export async function updateBlogpost(id, blogpost) {
   const response = await fetch(`/api/blogposts/${id}`, {
     method: "PUT",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(blogpost)
   });
   if (!response.ok) {
@@ -63,7 +65,8 @@ export async function updateBlogpost(id, blogpost) {
 export async function deleteBlogpost(id) {
   const response = await fetch(`/api/blogposts/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
+    headers: { "X-CSRF-TOKEN": await getCsrfToken() }
   });
   if (!response.ok) {
     const error = new Error(messages[response.status] ?? `HTTP ${response.status}`);

@@ -1,3 +1,5 @@
+import { getCsrfToken } from "./security.js";
+
 // Foutteksten per HTTP-status, zodat de pagina een leesbare melding kan tonen.
 const messages = {
   400: "Controleer de invoer. Het wachtwoord moet minstens 8 tekens hebben, met een hoofdletter, kleine letter, cijfer en leesteken.",
@@ -9,7 +11,7 @@ export async function register(credentials) {
   const response = await fetch("/api/auth/register", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(credentials)
   });
   if (!response.ok) {
@@ -24,7 +26,7 @@ export async function login(credentials) {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": await getCsrfToken() },
     body: JSON.stringify(credentials)
   });
   if (!response.ok) {
@@ -49,7 +51,8 @@ export async function getMe() {
 export async function logout() {
   const response = await fetch("/api/auth/logout", {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
+    headers: { "X-CSRF-TOKEN": await getCsrfToken() }
   });
   if (!response.ok) {
     const error = new Error(`HTTP ${response.status}`);
