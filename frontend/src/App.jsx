@@ -51,6 +51,7 @@ function Layout() {
 
       <footer>
         <p>&copy; 2026 Sky Ghafoerkhan. All rights reserved.</p>
+        <p>Gepubliceerd via GitHub Actions op Azure</p>
         <p><a href="https://github.com/SkyGhaf">GitHub</a></p>
       </footer>
     </>
