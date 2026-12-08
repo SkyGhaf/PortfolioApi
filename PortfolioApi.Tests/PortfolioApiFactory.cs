@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using PortfolioApi.Data;
 using System.Net.Http.Json;
@@ -12,9 +14,18 @@ namespace PortfolioApi.Tests;
 
 public class PortfolioApiFactory : WebApplicationFactory<Program>
 {
+    private readonly string databaseFile = Path.Combine(Path.GetTempPath(), $"portfolio-test-{Guid.NewGuid():N}.db");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Portfolio", "Host=unused-in-tests");
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<DbContextOptions<PortfolioDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<PortfolioDbContext>>();
+            services.AddDbContext<PortfolioDbContext>(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False"));
+        });
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
@@ -23,10 +34,16 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
-        db.Database.EnsureDeleted();
-        db.Database.Migrate();
+        db.Database.EnsureCreated();
 
         return host;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing && File.Exists(databaseFile))
+            File.Delete(databaseFile);
     }
 
     public async Task<HttpClient> MaakClientAsync(string? rol = null, bool magVerwijderen = false)
