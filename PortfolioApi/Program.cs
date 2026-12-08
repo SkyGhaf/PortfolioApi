@@ -4,11 +4,12 @@ using PortfolioApi.Data;
 using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+var connection = builder.Configuration.GetConnectionString("Portfolio")
+    ?? throw new InvalidOperationException("ConnectionStrings:Portfolio ontbreekt. Zie README.md.");
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
-builder.Services.AddDbContext<PortfolioDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Portfolio")));
+builder.Services.AddDbContext<PortfolioDbContext>(options => options.UseNpgsql(connection));
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<BlogpostService>();
 
