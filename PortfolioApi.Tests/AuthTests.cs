@@ -99,4 +99,19 @@ public class AuthTests(PortfolioApiFactory factory)
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Logout_Ingelogd_DaarnaNietMeerIngelogd()
+    {
+        // Arrange
+        var client = await factory.MaakClientAsync("Gast");
+
+        // Act
+        var response = await client.PostAsync("/api/auth/logout", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var me = await client.GetAsync("/api/auth/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
+    }
 }

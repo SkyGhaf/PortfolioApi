@@ -36,4 +36,11 @@ public class AuthController(UserManager<IdentityUser> userManager, SignInManager
     [HttpGet("me")]
     public IActionResult Me() => Ok(new SessionDto(User.Identity!.Name!,
         User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray()));
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await signInManager.SignOutAsync();
+        return NoContent();
+    }
 }
