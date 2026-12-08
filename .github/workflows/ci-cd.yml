@@ -116,6 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           dotnet tool restore
+          dotnet restore "$API_PROJECT"
           mkdir -p out
           dotnet ef migrations bundle \
             --project "$API_PROJECT" --startup-project "$API_PROJECT" \
