@@ -1,5 +1,7 @@
 import { Link, Route, Routes } from "react-router";
 import WhoAmIPage from "./pages/WhoAmIPage.jsx";
+import ProjectsPage from "./pages/ProjectsPage.jsx";
+import ProjectPage from "./pages/ProjectPage.jsx";
 
 export default function App() {
   return (
@@ -9,6 +11,7 @@ export default function App() {
         <nav aria-label="Hoofdnavigatie">
           <ul>
             <li><Link to="/">Who Am I</Link></li>
+            <li><Link to="/projects">Projecten</Link></li>
           </ul>
         </nav>
       </header>
@@ -16,6 +19,8 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<WhoAmIPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectPage />} />
           <Route path="*" element={<p>Pagina niet gevonden.</p>} />
         </Routes>
       </main>
